@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>一份超级礼物！</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- 全局与基础样式 --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; width: 100%; overflow: hidden; }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Poppins', 'Source Han Sans CN', 'Microsoft YaHei', sans-serif;
+            background: radial-gradient(circle, #505070, #2a2a3a);
+            color: #fff;
+        }
+
+        /* --- 礼盒容器 --- */
+        .gift-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- 礼盒本体 (包含所有图片) --- */
+        .gift-box {
+            position: relative;
+            cursor: pointer;
+            width: 55vw; 
+            max-width: 250px;
+            min-width: 180px;
+            aspect-ratio: 1 / 1;
+            
+            /* 全新的活力弹跳动画 */
+            animation: bouncy-hop 1.5s infinite;
+            
+            transition: transform 0.5s ease-in-out;
+        }
+
+        /* 礼盒内的所有图片基础样式 */
+        .gift-box img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+            user-select: none;
+            -webkit-user-drag: none;
+            -webkit-tap-highlight-color: transparent; 
+        }
+
+        .gift-img-open, .popup-gif {
+            opacity: 0;
+            transform: scale(0.8);
+        }
+
+        /* --- 指示图片 --- */
+        .instruction-image {
+            width: 45vw; /* 调整尺寸以匹配新图片 */
+            max-width: 180px;
+            margin-top: 30px;
+            opacity: 0.9;
+            pointer-events: none;
+            animation: pulse-glow 2.5s infinite ease-in-out;
+            transition: opacity 0.5s ease;
+        }
+        
+        /* --- JS动态Class，用于触发动画 --- */
+        .gift-box.opened {
+            animation: none; /* 打开后停止弹跳 */
+            transform: translateY(10px);
+        }
+        .gift-box.opened .gift-img-closed {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        .gift-box.opened .gift-img-open {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .gift-box.opened .popup-gif {
+            opacity: 1;
+            transform: translateY(-80%) scale(1); 
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transition-delay: 0.3s;
+        }
+        .gift-container.opened .instruction-image {
+            opacity: 0;
+        }
+        
+        /* --- 动画关键帧 --- */
+        
+        /* 活力弹跳动画（带挤压拉伸效果） */
+        @keyframes bouncy-hop {
+            0%, 100% {
+                transform: translateY(0) scale(1, 1);
+                animation-timing-function: ease-in;
+            }
+            45% {
+                transform: translateY(-30px) scale(0.95, 1.05); /* 拉伸 */
+                animation-timing-function: ease-out;
+            }
+            50% {
+                transform: translateY(-30px) scale(0.95, 1.05);
+                animation-timing-function: ease-in;
+            }
+            95% {
+                transform: translateY(0) scale(1.05, 0.95); /* 挤压 */
+                animation-timing-function: ease-out;
+            }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.8; filter: drop-shadow(0 0 5px rgba(255, 223, 186, 0.5)); }
+            50% { opacity: 1; filter: drop-shadow(0 0 15px rgba(255, 223, 186, 0.8)); }
+        }
+
+        .confetti {
+            position: fixed; width: 10px; height: 10px;
+            background-color: #f00; top: 0; opacity: 1;
+            animation: fall linear forwards; z-index: 99;
+        }
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="gift-container" id="giftContainer">
+        <div class="gift-box" id="giftBox">
+            <!-- 闭合的礼盒 -->
+            <img class="gift-img-closed" src="https://raw.githubusercontent.com/xliu2090/my-images/refs/heads/main/retouch_2025080222390492.png" alt="Closed Gift Box">
+            <!-- 打开的礼盒 -->
+            <img class="gift-img-open" src="https://raw.githubusercontent.com/xliu2090/my-images/refs/heads/main/ChatGPT%20Image%202025%E5%B9%B48%E6%9C%882%E6%97%A5%2022_50_08.png" alt="Open Gift Box">
+            <!-- 弹射的GIF -->
+            <img class="popup-gif" src="https://raw.githubusercontent.com/xliu2090/my-images/refs/heads/main/%E7%BA%BF%E6%9D%A1%E5%B0%8F%E7%8B%97%E8%A1%A8%E6%83%85%E5%8C%85%E5%8A%A8%E5%9B%BE%20(24)_%E7%88%B1%E7%BB%99%E7%BD%91_aigei_com.gif" alt="Surprise GIF">
+        </div>
+        <!-- 指示图片 -->
+        <img class="instruction-image" src="https://raw.githubusercontent.com/xliu2090/my-images/refs/heads/main/retouch_2025080223121260.png" alt="点我开启">
+    </div>
+    
+    <!-- 音效 -->
+    <audio id="openSound" src="https://github.com/xliu2090/my-images/raw/refs/heads/main/xm3683_%5Bcut_0sec%5D.mp3" preload="auto"></audio>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const giftContainer = document.getElementById('giftContainer');
+            const giftBox = document.getElementById('giftBox');
+            const openSound = document.getElementById('openSound');
+            let isOpened = false;
+
+            giftBox.addEventListener('click', () => {
+                if (isOpened) return;
+                isOpened = true;
+
+                // 1. 播放音效
+                openSound.play().catch(e => console.error("音效播放失败:", e));
+
+                // 2. 添加 'opened' class 来触发所有动画
+                giftContainer.classList.add('opened');
+                giftBox.classList.add('opened');
+                
+                // 3. 触发五彩纸屑
+                setTimeout(createConfetti, 300);
+
+                // 交互流程结束，不再有后续弹窗
+            });
+
+            function createConfetti() {
+                const confettiCount = 120;
+                const colors = ['#FFD700', '#FF69B4', '#00BFFF', '#ADFF2F', '#FFA500', '#FFFFFF'];
+                for (let i = 0; i < confettiCount; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.classList.add('confetti');
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    const size = Math.random() * 10 + 5;
+                    const startX = Math.random() * 100;
+                    const duration = Math.random() * 5 + 4;
+                    const delay = Math.random() * 1.5;
+                    confetti.style.backgroundColor = color;
+                    confetti.style.width = `${size}px`;
+                    confetti.style.height = `${size}px`;
+                    confetti.style.left = `${startX}vw`;
+                    confetti.style.animationDuration = `${duration}s`;
+                    confetti.style.animationDelay = `${delay}s`;
+                    if (Math.random() > 0.5) confetti.style.borderRadius = '50%';
+                    document.body.appendChild(confetti);
+                    confetti.addEventListener('animationend', () => confetti.remove());
+                }
+            }
+        });
+    </script>
+</body>
+</html>
