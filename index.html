@@ -2,205 +2,578 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>一份超级礼物！</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>NextChat - Markdown</title>
     
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 
     <style>
-        /* --- 全局与基础样式 --- */
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html, body { height: 100%; width: 100%; overflow: hidden; }
+        /* --- 0. 基础重置 (保持原样) --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        :root {
+            --primary: #0084ff;
+            --primary-dark: #006ae6;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #e9ecef;
+            --text-primary: #050505;
+            --text-secondary: #65676b;
+            --text-tertiary: #8a8d91;
+            --bubble-user: #0084ff;
+            --bubble-ai: #e4e6eb;
+            --bubble-ai-text: #050505;
+            --border: rgba(0, 0, 0, 0.1);
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            
+            --thinking-bg: #f0f2f5;
+            --thinking-border: #e4e6eb;
+            --thinking-text: #606770;
+            
+            /* Markdown 专用配色 (适配原UI) */
+            --md-code-bg: #dcdfe4;
+            --md-table-border: #d1d5db;
+        }
+
+        [data-theme="dark"] {
+            --primary: #0a84ff;
+            --primary-dark: #0070e0;
+            --bg-primary: #000000;
+            --bg-secondary: #1c1c1e;
+            --bg-tertiary: #2c2c2e;
+            --text-primary: #ffffff;
+            --text-secondary: #98989d;
+            --text-tertiary: #636366;
+            --bubble-user: #0a84ff;
+            --bubble-ai: #2c2c2e;
+            --bubble-ai-text: #ffffff;
+            --border: rgba(255, 255, 255, 0.1);
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4);
+            --glass-bg: rgba(28, 28, 30, 0.85);
+
+            --thinking-bg: #252527;
+            --thinking-border: #3a3a3c;
+            --thinking-text: #8e8e93;
+            
+            --md-code-bg: #3a3a3c;
+            --md-table-border: #444;
+        }
 
         body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-family: 'Poppins', 'Source Han Sans CN', 'Microsoft YaHei', sans-serif;
-            background: radial-gradient(circle, #505070, #2a2a3a);
-            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-primary);
+            height: 100vh; height: 100dvh;
+            overflow: hidden; transition: background 0.3s ease;
         }
 
-        /* --- 礼盒容器 --- */
-        .gift-container {
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+        .container {
+            height: 100%; display: flex; flex-direction: column;
+            max-width: 640px; margin: 0 auto; background: var(--bg-primary); position: relative;
         }
 
-        /* --- 礼盒本体 (包含所有图片) --- */
-        .gift-box {
-            position: relative;
-            cursor: pointer;
-            width: 55vw; 
-            max-width: 250px;
-            min-width: 180px;
-            aspect-ratio: 1 / 1;
-            
-            /* 全新的活力弹跳动画 */
-            animation: bouncy-hop 1.5s infinite;
-            
-            transition: transform 0.5s ease-in-out;
+        /* --- 1. 头部 (保持原样) --- */
+        .header {
+            padding: 12px 16px; background: var(--glass-bg);
+            backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 100; flex-shrink: 0;
+        }
+        .header-left { display: flex; align-items: center; gap: 12px; }
+        .avatar {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: 600; font-size: 14px; box-shadow: var(--shadow-md);
+        }
+        .header-info h1 { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+        .header-info p { font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 4px; }
+        .status-dot { width: 8px; height: 8px; background: #34c759; border-radius: 50%; display: inline-block; }
+        
+        .header-actions { display: flex; gap: 8px; }
+        .icon-btn {
+            width: 36px; height: 36px; border-radius: 50%; border: none;
+            background: transparent; color: var(--text-secondary);
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+        }
+        .icon-btn:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+
+        /* --- 2. 聊天区域 (保持原样 + Markdown样式) --- */
+        .messages {
+            flex: 1; overflow-y: auto; padding: 16px;
+            display: flex; flex-direction: column; gap: 20px;
+            scroll-behavior: auto; -webkit-overflow-scrolling: touch;
         }
 
-        /* 礼盒内的所有图片基础样式 */
-        .gift-box img {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
-            user-select: none;
-            -webkit-user-drag: none;
-            -webkit-tap-highlight-color: transparent; 
+        .message-group { display: flex; gap: 8px; animation: slideUp 0.3s ease; max-width: 100%; }
+        .message-group.user { flex-direction: row-reverse; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .message-avatar-small {
+            width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px; color: white; margin-top: auto;
+        }
+        .ai .message-avatar-small { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .user .message-avatar-small { background: var(--primary); }
+
+        .message-content {
+            max-width: 80%; display: flex; flex-direction: column; gap: 4px; min-width: 0; /* min-width 0 防止 flex 子项溢出 */
         }
 
-        .gift-img-open, .popup-gif {
-            opacity: 0;
-            transform: scale(0.8);
+        .message-bubble {
+            padding: 10px 14px; border-radius: 18px; line-height: 1.5; font-size: 15px;
+            word-wrap: break-word; position: relative;
+        }
+        .user .message-bubble {
+            background: var(--bubble-user); color: white; border-bottom-right-radius: 4px;
+        }
+        .ai .message-bubble {
+            background: var(--bubble-ai); color: var(--bubble-ai-text); border-bottom-left-radius: 4px;
         }
 
-        /* --- 指示图片 --- */
-        .instruction-image {
-            width: 45vw; /* 调整尺寸以匹配新图片 */
-            max-width: 180px;
-            margin-top: 30px;
-            opacity: 0.9;
-            pointer-events: none;
-            animation: pulse-glow 2.5s infinite ease-in-out;
-            transition: opacity 0.5s ease;
+        /* >>> Markdown 增强样式 (仅作用于气泡内部，不破坏外部布局) <<< */
+        .message-bubble p { margin-bottom: 8px; }
+        .message-bubble p:last-child { margin-bottom: 0; }
+        
+        /* 代码块样式 */
+        .message-bubble pre {
+            background: #282c34; color: #abb2bf;
+            padding: 10px; border-radius: 8px; overflow-x: auto;
+            margin: 8px 0; font-family: monospace; font-size: 13px;
+        }
+        .user .message-bubble pre { background: rgba(255,255,255,0.2); color: white; }
+
+        /* 行内代码 */
+        .message-bubble :not(pre) > code {
+            background: var(--md-code-bg); color: var(--primary);
+            padding: 2px 4px; border-radius: 4px; font-family: monospace; font-size: 0.9em;
+        }
+        .user .message-bubble :not(pre) > code {
+            background: rgba(255,255,255,0.2); color: white;
+        }
+
+        /* 表格样式 */
+        .message-bubble table {
+            border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 13px;
+            display: block; overflow-x: auto;
+        }
+        .message-bubble th, .message-bubble td {
+            border: 1px solid var(--md-table-border); padding: 6px 8px; text-align: left;
+        }
+        .message-bubble th { background: rgba(0,0,0,0.03); font-weight: 600; }
+        
+        /* 列表 */
+        .message-bubble ul, .message-bubble ol { margin-left: 20px; margin-bottom: 8px; }
+        .message-bubble li { margin-bottom: 4px; }
+        
+        /* 链接 */
+        .ai .message-bubble a { color: var(--primary); text-decoration: none; border-bottom: 1px dashed; }
+        .user .message-bubble a { color: white; text-decoration: underline; }
+
+        /* --- 3. 思考过程 (保持原样) --- */
+        .thinking-container { margin-bottom: 4px; max-width: 100%; }
+        .thinking-header {
+            font-size: 12px; color: var(--text-secondary); background: var(--bg-secondary);
+            padding: 6px 12px; border-radius: 12px; cursor: pointer; display: inline-flex;
+            align-items: center; gap: 4px; border: 1px solid var(--border);
+            transition: all 0.2s; user-select: none;
+        }
+        .thinking-header:hover { background: var(--bg-tertiary); }
+        .thinking-icon { transition: transform 0.2s; font-size: 10px; }
+        .thinking-container.open .thinking-icon { transform: rotate(90deg); }
+        
+        .thinking-body {
+            display: none; margin-top: 6px; padding: 10px;
+            background: var(--thinking-bg); border-radius: 12px;
+            border: 1px solid var(--thinking-border);
+            color: var(--thinking-text); font-size: 13px; font-family: monospace;
+            white-space: pre-wrap; line-height: 1.4;
+        }
+        .thinking-container.open .thinking-body { display: block; animation: fadeIn 0.3s; }
+
+        /* --- 4. 底部输入 (保持原样) --- */
+        .input-area {
+            padding: 10px 12px; padding-bottom: max(10px, env(safe-area-inset-bottom));
+            background: var(--glass-bg); backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: flex-end;
+        }
+        .input-wrapper {
+            flex: 1; background: var(--bg-secondary); border-radius: 20px;
+            padding: 8px 12px; display: flex; align-items: center; border: 1px solid transparent;
+        }
+        .input-wrapper:focus-within { border-color: var(--primary); background: var(--bg-primary); }
+        
+        textarea {
+            flex: 1; border: none; background: transparent; font-size: 15px; color: var(--text-primary);
+            resize: none; max-height: 100px; outline: none; padding: 4px 0;
         }
         
-        /* --- JS动态Class，用于触发动画 --- */
-        .gift-box.opened {
-            animation: none; /* 打开后停止弹跳 */
-            transform: translateY(10px);
+        .send-btn {
+            width: 40px; height: 40px; border-radius: 50%; border: none;
+            background: var(--primary); color: white; display: flex; align-items: center;
+            justify-content: center; cursor: pointer; flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); transition: transform 0.2s;
         }
-        .gift-box.opened .gift-img-closed {
-            opacity: 0;
-            transform: scale(0.9);
-        }
-        .gift-box.opened .gift-img-open {
-            opacity: 1;
-            transform: scale(1);
-        }
-        .gift-box.opened .popup-gif {
-            opacity: 1;
-            transform: translateY(-80%) scale(1); 
-            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-            transition-delay: 0.3s;
-        }
-        .gift-container.opened .instruction-image {
-            opacity: 0;
-        }
-        
-        /* --- 动画关键帧 --- */
-        
-        /* 活力弹跳动画（带挤压拉伸效果） */
-        @keyframes bouncy-hop {
-            0%, 100% {
-                transform: translateY(0) scale(1, 1);
-                animation-timing-function: ease-in;
-            }
-            45% {
-                transform: translateY(-30px) scale(0.95, 1.05); /* 拉伸 */
-                animation-timing-function: ease-out;
-            }
-            50% {
-                transform: translateY(-30px) scale(0.95, 1.05);
-                animation-timing-function: ease-in;
-            }
-            95% {
-                transform: translateY(0) scale(1.05, 0.95); /* 挤压 */
-                animation-timing-function: ease-out;
-            }
-        }
+        .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .send-btn:active { transform: scale(0.95); }
 
-        @keyframes pulse-glow {
-            0%, 100% { opacity: 0.8; filter: drop-shadow(0 0 5px rgba(255, 223, 186, 0.5)); }
-            50% { opacity: 1; filter: drop-shadow(0 0 15px rgba(255, 223, 186, 0.8)); }
+        /* --- 5. 辅助控件 (保持原样) --- */
+        .scroll-to-bottom-btn {
+            position: fixed; bottom: 80px; right: 20px;
+            width: 36px; height: 36px; border-radius: 50%;
+            background: var(--glass-bg); border: 1px solid var(--border);
+            box-shadow: var(--shadow-md); color: var(--primary);
+            display: none; align-items: center; justify-content: center;
+            cursor: pointer; z-index: 90; backdrop-filter: blur(10px);
         }
+        .scroll-to-bottom-btn.show { display: flex; animation: fadeIn 0.2s; }
 
-        .confetti {
-            position: fixed; width: 10px; height: 10px;
-            background-color: #f00; top: 0; opacity: 1;
-            animation: fall linear forwards; z-index: 99;
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 1000;
+            display: none; justify-content: center; align-items: center;
+            backdrop-filter: blur(4px);
         }
-        @keyframes fall {
-            to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        .modal {
+            background: var(--bg-primary); padding: 24px; border-radius: 20px;
+            width: 85%; max-width: 320px; box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
         }
+        .modal h3 { color: var(--text-primary); margin-bottom: 16px; }
+        .modal input {
+            width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+            background: var(--bg-secondary); color: var(--text-primary); margin-bottom: 16px;
+            outline: none; font-size: 14px;
+        }
+        .modal-btns { display: flex; justify-content: flex-end; gap: 10px; }
+        .btn { padding: 8px 16px; border-radius: 20px; border: none; font-weight: 600; cursor: pointer; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-ghost { background: transparent; color: var(--text-secondary); }
+
+        .stats-tag { font-size: 10px; color: var(--text-tertiary); margin-top: 4px; text-align: right; }
     </style>
 </head>
 <body>
-
-    <div class="gift-container" id="giftContainer">
-        <div class="gift-box" id="giftBox">
-            <!-- 闭合的礼盒 -->
-            <img class="gift-img-closed" src="https://raw.githubusercontent.com/xliu2090/my-images/refs/heads/main/retouch_2025080222390492.png" alt="Closed Gift Box">
-            <!-- 打开的礼盒 -->
-            <img class="gift-img-open" src="https://raw.githubusercontent.com/xliu2090/my-images/refs/heads/main/ChatGPT%20Image%202025%E5%B9%B48%E6%9C%882%E6%97%A5%2022_50_08.png" alt="Open Gift Box">
-            <!-- 弹射的GIF -->
-            <img class="popup-gif" src="https://raw.githubusercontent.com/xliu2090/my-images/refs/heads/main/%E7%BA%BF%E6%9D%A1%E5%B0%8F%E7%8B%97%E8%A1%A8%E6%83%85%E5%8C%85%E5%8A%A8%E5%9B%BE%20(24)_%E7%88%B1%E7%BB%99%E7%BD%91_aigei_com.gif" alt="Surprise GIF">
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <div class="avatar">AI</div>
+                <div class="header-info">
+                    <h1>Claude Thinking</h1>
+                    <p><span class="status-dot"></span> 在线</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" id="clearBtn" title="清除历史">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+                <button class="icon-btn" id="themeToggle" title="切换主题">
+                    <svg class="icon" id="themeIcon" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                </button>
+                <button class="icon-btn" onclick="openSettings()" title="设置Key">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                </button>
+            </div>
         </div>
-        <!-- 指示图片 -->
-        <img class="instruction-image" src="https://raw.githubusercontent.com/xliu2090/my-images/refs/heads/main/retouch_2025080223121260.png" alt="点我开启">
+
+        <div class="messages" id="messages"></div>
+
+        <button class="scroll-to-bottom-btn" id="scrollBottomBtn" onclick="forceScrollBottom()">
+            <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+        </button>
+
+        <div class="input-area">
+            <div class="input-wrapper">
+                <textarea id="messageInput" placeholder="输入消息..." rows="1"></textarea>
+            </div>
+            <button class="send-btn" id="sendBtn">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+            </button>
+        </div>
     </div>
-    
-    <!-- 音效 -->
-    <audio id="openSound" src="https://github.com/xliu2090/my-images/raw/refs/heads/main/xm3683_%5Bcut_0sec%5D.mp3" preload="auto"></audio>
+
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal">
+            <h3>设置 API Key</h3>
+            <input type="password" id="apiKeyInput" placeholder="sk-...">
+            <div class="modal-btns">
+                <button class="btn btn-ghost" onclick="closeSettings()">取消</button>
+                <button class="btn btn-primary" onclick="saveKey()">保存</button>
+            </div>
+        </div>
+    </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const giftContainer = document.getElementById('giftContainer');
-            const giftBox = document.getElementById('giftBox');
-            const openSound = document.getElementById('openSound');
-            let isOpened = false;
-
-            giftBox.addEventListener('click', () => {
-                if (isOpened) return;
-                isOpened = true;
-
-                // 1. 播放音效
-                openSound.play().catch(e => console.error("音效播放失败:", e));
-
-                // 2. 添加 'opened' class 来触发所有动画
-                giftContainer.classList.add('opened');
-                giftBox.classList.add('opened');
-                
-                // 3. 触发五彩纸屑
-                setTimeout(createConfetti, 300);
-
-                // 交互流程结束，不再有后续弹窗
-            });
-
-            function createConfetti() {
-                const confettiCount = 120;
-                const colors = ['#FFD700', '#FF69B4', '#00BFFF', '#ADFF2F', '#FFA500', '#FFFFFF'];
-                for (let i = 0; i < confettiCount; i++) {
-                    const confetti = document.createElement('div');
-                    confetti.classList.add('confetti');
-                    const color = colors[Math.floor(Math.random() * colors.length)];
-                    const size = Math.random() * 10 + 5;
-                    const startX = Math.random() * 100;
-                    const duration = Math.random() * 5 + 4;
-                    const delay = Math.random() * 1.5;
-                    confetti.style.backgroundColor = color;
-                    confetti.style.width = `${size}px`;
-                    confetti.style.height = `${size}px`;
-                    confetti.style.left = `${startX}vw`;
-                    confetti.style.animationDuration = `${duration}s`;
-                    confetti.style.animationDelay = `${delay}s`;
-                    if (Math.random() > 0.5) confetti.style.borderRadius = '50%';
-                    document.body.appendChild(confetti);
-                    confetti.addEventListener('animationend', () => confetti.remove());
-                }
+        // --- 0. 配置 Markdown ---
+        marked.setOptions({
+            breaks: true, // 回车换行
+            gfm: true,    // GitHub 风格
+            highlight: function(code, lang) {
+                const language = hljs.getLanguage(lang) ? lang : 'plaintext';
+                return hljs.highlight(code, { language }).value;
             }
         });
+
+        const CONFIG = {
+            apiBase: "https://api.vectorengine.ai/v1/chat/completions",
+            model: "claude-sonnet-4-5-20250929-thinking"
+        };
+
+        const messagesEl = document.getElementById('messages');
+        const inputEl = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const themeToggle = document.getElementById('themeToggle');
+        const scrollBtn = document.getElementById('scrollBottomBtn');
+        
+        let chatHistory = JSON.parse(localStorage.getItem('nextchat_history')) || [];
+        let isUserScrolling = false;
+
+        window.onload = () => {
+            if(!localStorage.getItem('sk_key')) openSettings();
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            renderHistory();
+            messagesEl.addEventListener('scroll', handleScroll);
+        };
+
+        function handleScroll() {
+            const distanceToBottom = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight;
+            if (distanceToBottom > 50) {
+                isUserScrolling = true;
+                scrollBtn.classList.add('show');
+            } else {
+                isUserScrolling = false;
+                scrollBtn.classList.remove('show');
+            }
+        }
+
+        function forceScrollBottom() {
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+            isUserScrolling = false;
+            scrollBtn.classList.remove('show');
+        }
+
+        function smartScroll() {
+            if (!isUserScrolling) messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+
+        function renderHistory() {
+            messagesEl.innerHTML = '';
+            if (chatHistory.length === 0) {
+                renderMessageDOM('assistant', "你好！我是支持 Markdown 的 Claude 助手。");
+                return;
+            }
+            chatHistory.forEach(msg => {
+                if (msg.role === 'user') {
+                    renderMessageDOM('user', msg.content);
+                } else if (msg.role === 'assistant') {
+                    renderMessageDOM('assistant', msg.content, msg.reasoning, msg.stats);
+                }
+            });
+            setTimeout(forceScrollBottom, 100);
+        }
+
+        function renderMessageDOM(role, content, reasoning = null, stats = null) {
+            const group = document.createElement('div');
+            group.className = `message-group ${role === 'assistant' ? 'ai' : 'user'}`;
+            
+            let html = `<div class="message-avatar-small">${role === 'user' ? '我' : 'AI'}</div>
+                        <div class="message-content">`;
+            
+            if (reasoning) {
+                html += `
+                <div class="thinking-container">
+                    <div class="thinking-header" onclick="this.parentElement.classList.toggle('open')">
+                        <span class="thinking-icon">➤</span> 深度思考
+                    </div>
+                    <div class="thinking-body">${escapeHtml(reasoning)}</div>
+                </div>`;
+            }
+            
+            // --- 核心变化：使用 Marked 解析内容 ---
+            // 用户消息只做基本转义，AI 消息做 Markdown 解析
+            const parsedContent = role === 'assistant' ? marked.parse(content || '') : escapeHtml(content);
+            
+            html += `<div class="message-bubble">${parsedContent}</div>`;
+            
+            if (stats) html += `<div class="stats-tag">${stats}</div>`;
+            
+            html += `</div>`;
+            group.innerHTML = html;
+            messagesEl.appendChild(group);
+            
+            // 对新添加的代码块应用高亮
+            group.querySelectorAll('pre code').forEach((block) => {
+                 hljs.highlightElement(block);
+            });
+            
+            return group;
+        }
+
+        async function sendMessage() {
+            const text = inputEl.value.trim();
+            const apiKey = localStorage.getItem('sk_key');
+            
+            if (!text) return;
+            if (!apiKey) { openSettings(); return; }
+
+            inputEl.value = '';
+            inputEl.style.height = 'auto';
+            renderMessageDOM('user', text);
+            forceScrollBottom();
+            
+            chatHistory.push({ role: 'user', content: text });
+            saveHistory();
+
+            sendBtn.disabled = true;
+            
+            const group = document.createElement('div');
+            group.className = 'message-group ai';
+            group.innerHTML = `
+                <div class="message-avatar-small">AI</div>
+                <div class="message-content">
+                    <div class="thinking-container" style="display:none">
+                        <div class="thinking-header" onclick="this.parentElement.classList.toggle('open')">
+                            <span class="thinking-icon">➤</span> 深度思考
+                        </div>
+                        <div class="thinking-body"></div>
+                    </div>
+                    <div class="message-bubble"></div>
+                    <div class="stats-tag"></div>
+                </div>
+            `;
+            messagesEl.appendChild(group);
+            smartScroll();
+
+            const thinkingContainer = group.querySelector('.thinking-container');
+            const thinkingBody = group.querySelector('.thinking-body');
+            const bubble = group.querySelector('.message-bubble');
+            const statsTag = group.querySelector('.stats-tag');
+
+            let fullContent = "";
+            let fullThinking = "";
+            let startTime = Date.now();
+            let firstTokenTime = null;
+
+            try {
+                const response = await fetch(CONFIG.apiBase, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+                    body: JSON.stringify({
+                        model: CONFIG.model,
+                        messages: chatHistory.slice(-10).map(m=>({role:m.role, content:m.content})),
+                        stream: true,
+                        temperature: 0.7
+                    })
+                });
+
+                if (!response.ok) throw new Error(`API Error: ${response.status}`);
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = "";
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+
+                    buffer += decoder.decode(value, { stream: true });
+                    const lines = buffer.split('\n');
+                    buffer = lines.pop();
+
+                    for (const line of lines) {
+                        const trimmed = line.trim();
+                        if (!trimmed.startsWith("data: ")) continue;
+                        if (trimmed.includes("[DONE]")) break;
+
+                        try {
+                            const json = JSON.parse(trimmed.slice(6));
+                            const delta = json.choices[0]?.delta;
+                            if (!delta) continue;
+
+                            if (!firstTokenTime) firstTokenTime = Date.now();
+
+                            if (delta.reasoning_content) {
+                                if (thinkingContainer.style.display === 'none') {
+                                    thinkingContainer.style.display = 'block';
+                                }
+                                fullThinking += delta.reasoning_content;
+                                thinkingBody.textContent = fullThinking;
+                                smartScroll();
+                            }
+
+                            if (delta.content) {
+                                fullContent += delta.content;
+                                // --- 核心：实时 Markdown 解析 ---
+                                bubble.innerHTML = marked.parse(fullContent);
+                                // 实时高亮 (虽然耗能但视觉效果好)
+                                bubble.querySelectorAll('pre code').forEach((block) => {
+                                     hljs.highlightElement(block);
+                                });
+                                smartScroll();
+                            }
+                        } catch (e) { console.error(e); }
+                    }
+                }
+
+                const endTime = Date.now();
+                const totalTime = ((endTime - startTime) / 1000).toFixed(1);
+                const ttft = firstTokenTime ? ((firstTokenTime - startTime) / 1000).toFixed(2) : "0.00";
+                const statsStr = `⏱️ ${totalTime}s (首字 ${ttft}s)`;
+                statsTag.textContent = statsStr;
+
+                chatHistory.push({
+                    role: 'assistant',
+                    content: fullContent,
+                    reasoning: fullThinking,
+                    stats: statsStr
+                });
+                saveHistory();
+
+            } catch (error) {
+                bubble.textContent = `Error: ${error.message}`;
+            } finally {
+                sendBtn.disabled = false;
+                smartScroll();
+            }
+        }
+
+        function saveHistory() { localStorage.setItem('nextchat_history', JSON.stringify(chatHistory)); }
+        document.getElementById('clearBtn').onclick = () => {
+            if(confirm('清空历史？')) { chatHistory = []; saveHistory(); renderHistory(); }
+        };
+
+        function escapeHtml(text) { 
+            if(!text) return '';
+            const div = document.createElement('div'); div.textContent = text; return div.innerHTML; 
+        }
+
+        sendBtn.addEventListener('click', sendMessage);
+        inputEl.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+        });
+        inputEl.addEventListener('input', function() {
+            this.style.height = 'auto'; this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+        });
+        themeToggle.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+        });
+        function openSettings() { document.getElementById('settingsModal').style.display = 'flex'; }
+        function closeSettings() { document.getElementById('settingsModal').style.display = 'none'; }
+        function saveKey() {
+            const key = document.getElementById('apiKeyInput').value.trim();
+            if(key) { localStorage.setItem('sk_key', key); closeSettings(); }
+        }
+        document.addEventListener('gesturestart', e => e.preventDefault());
     </script>
 </body>
 </html>
